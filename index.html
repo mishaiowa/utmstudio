@@ -597,7 +597,7 @@ function updateModeUI() {
   if (contentMode === 'promo') {
     elModeHint.innerHTML = 'Режим <strong>«Промо»</strong>: продукт автоматически становится <strong>Промо (<code>promo</code>)</strong>, подставляется <code>utm_content=promo</code>, а коды городов в UTM <strong>не добавляются</strong>.';
   } else {
-    elModeHint.innerHTML = 'Режим <strong>«Цены недели»</strong>: подставляется <code>utm_content=tariffsoftheweek</code>, города и коды направлений (<code>mow.ist</code>) подтягиваются автоматически.';
+    elModeHint.innerHTML = 'Режим <strong>«Цены недели»</strong>: подставляется <code>utm_content=tariffsoftheweek</code>, города и коды направлений (<code>mow.ist</code>) подтягиваются автоматически, а в конец списка для копирования добавляется общая ссылка <code>weekly-prices</code> с выбранной датой.';
   }
 }
 
@@ -678,8 +678,7 @@ document.getElementById('btnSample').addEventListener('click', () => {
   elInput.value = [
     'https://www.aeroflot.ru/sb/search?adults=1&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=MOW.20261221.IST',
     'https://www.aeroflot.ru/sb/search?adults=1&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=MOW.20261222.ALA',
-    'https://www.aeroflot.ru/sb/search?adults=1&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=LED.20261225.KJA',
-    'https://www.aeroflot.ru/info/weekly-prices/20122026'
+    'https://www.aeroflot.ru/sb/search?adults=1&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=LED.20261225.KJA'
   ].join('\n');
   lsSet('afl_utm_links', elInput.value);
   productOverrides = {};
@@ -873,16 +872,35 @@ function render() {
     });
   });
 
+  // Auto-append weekly-prices general link in "Цены недели" mode (avoid duplicate if already pasted)
+  const outputRows = [...rows];
+  if (!isPromo) {
+    const hasWeekly = rows.some(r => r.rawUrl.includes('/info/weekly-prices/'));
+    if (!hasWeekly) {
+      const weeklyBase = `https://www.aeroflot.ru/info/weekly-prices/${dateStr}/`;
+      const weeklyFinal = buildFinalUrl(weeklyBase, 'general', '', dateStr, platform, contentMode);
+      outputRows.push({
+        idx: outputRows.length,
+        rawUrl: weeklyBase,
+        info: { hasRoute: false, depName: '', arrName: '', routeCode: '' },
+        effectiveRouteCode: '',
+        productCode: 'general',
+        finalUrl: weeklyFinal,
+        isAutoWeekly: true
+      });
+    }
+  }
+
   if (outputFormat === 'links') {
-    elOutput.value = rows.map(r => r.finalUrl).join('\n');
+    elOutput.value = outputRows.map(r => r.finalUrl).join('\n');
   } else if (outputFormat === 'labeled') {
-    elOutput.value = rows.map(r => {
+    elOutput.value = outputRows.map(r => {
       const label = r.info.hasRoute ? `${r.info.depName} — ${r.info.arrName}` : 'Общая ссылка';
       return `${label}: ${r.finalUrl}`;
     }).join('\n\n');
   } else {
     const header = ['Город вылета', 'Город прилёта', 'Код направления', 'Продукт', 'Итоговая ссылка'].join('\t');
-    const lines = rows.map(r => {
+    const lines = outputRows.map(r => {
       const prodObj = PRODUCTS.find(p => p.code === r.productCode);
       return [
         r.info.depName || '',
