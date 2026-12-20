@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTM-конструктор Аэрофлот · MAX</title>
+<style>
+  :root {
+    --primary: #0055d4;
+    --primary-dark: #003b99;
+    --primary-glow: rgba(0, 85, 212, 0.22);
+    --accent: #ff3b30;
+    --text: #0f172a;
+    --muted: #5b687c;
+    --glass-bg: rgba(255, 255, 255, 0.66);
+    --glass-strong: rgba(255, 255, 255, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.88);
+    --glass-shadow: 0 12px 36px rgba(15, 35, 85, 0.08), 0 2px 6px rgba(15, 35, 85, 0.04);
+    --input-bg: rgba(255, 255, 255, 0.72);
+    --input-border: rgba(15, 35, 85, 0.12);
+    --radius: 22px;
+    --radius-sm: 13px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(125, 185, 255, 0.42) 0%, transparent 45%),
+      radial-gradient(circle at 88% 14%, rgba(255, 180, 110, 0.28) 0%, transparent 42%),
+      radial-gradient(circle at 78% 82%, rgba(140, 170, 255, 0.32) 0%, transparent 48%),
+      radial-gradient(circle at 18% 85%, rgba(190, 230, 255, 0.40) 0%, transparent 46%),
+      linear-gradient(160deg, #eaf1fb 0%, #f5f7fc 50%, #e9eff9 100%);
+    background-attachment: fixed;
+  }
+
+  /* Top minimal branding bar with 3 dots */
+  .top-brand {
+    max-width: 1120px;
+    margin: 18px auto 0;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 16px rgba(15, 35, 85, 0.06);
+  }
+  .brand-dots {
+    display: block;
+    height: 18px;
+    width: auto;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 14px auto 24px;
+    padding: 0 20px;
+    display: grid;
+    gap: 16px;
+  }
+
+  /* Hero glass header */
+  .hero-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.56));
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-card h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .hero-badge {
+    background: rgba(0, 85, 212, 0.10);
+    color: var(--primary-dark);
+    border: 1px solid rgba(0, 85, 212, 0.16);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  /* Glass cards */
+  .card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--glass-shadow);
+  }
+  .card-title {
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+    align-items: end;
+  }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--input-bg);
+    transition: all 0.18s ease;
+  }
+  .field input:focus, .field select:focus, textarea:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.94);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-glow);
+  }
+
+  .date-pair {
+    display: grid;
+    grid-template-columns: 1fr 118px;
+    gap: 8px;
+  }
+  .date-pair input[type="text"] {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+    text-align: center;
+  }
+  .date-error {
+    color: var(--accent);
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+  }
+
+  /* iOS Segmented Control for Content Mode */
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(15, 35, 85, 0.07);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    gap: 4px;
+  }
+  .seg-btn {
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .seg-btn:hover {
+    color: var(--text);
+  }
+  .seg-btn.active {
+    background: #ffffff;
+    color: var(--primary-dark);
+    box-shadow: 0 2px 8px rgba(15, 35, 85, 0.12);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 13px 14px;
+    border: 1px solid var(--input-border);
+    border-radius: 15px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    resize: vertical;
+    color: var(--text);
+    background: var(--input-bg);
+    transition: all 0.18s ease;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.18s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #0a66f0 0%, #004ec4 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 85, 212, 0.28);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0, 85, 212, 0.36);
+  }
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--text);
+    border: 1px solid rgba(15, 35, 85, 0.1);
+  }
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.96);
+  }
+  .btn-sm {
+    padding: 6px 13px;
+    font-size: 12px;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: rgba(15, 35, 85, 0.07);
+    padding: 3px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+  .tab {
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .tab.active {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: 0 2px 6px rgba(15, 35, 85, 0.1);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(15, 35, 85, 0.08);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 10px;
+    border-bottom: 1px solid rgba(15, 35, 85, 0.06);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  .route-main {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .code-pill {
+    display: inline-block;
+    background: rgba(0, 85, 212, 0.10);
+    color: var(--primary-dark);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+  .code-pill.general {
+    background: rgba(15, 35, 85, 0.07);
+    color: var(--muted);
+  }
+  .prod-select {
+    padding: 6px 10px;
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    font-size: 12px;
+    max-width: 210px;
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--text);
+  }
+  .url-preview {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    color: #334155;
+    max-width: 400px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .output-area {
+    min-height: 180px;
+    background: rgba(255, 255, 255, 0.58);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .stats {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 9px;
+  }
+  .footer {
+    max-width: 1120px;
+    margin: 4px auto 32px;
+    padding: 0 20px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(15, 23, 42, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.22s ease;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- Брендинг сверху: только три точки Студии Чижова -->
+<div class="top-brand">
+  <div class="brand-pill" title="Студия Чижова">
+    <svg class="brand-dots" viewBox="0 0 92 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Студия Чижова">
+      <circle cx="14" cy="21" r="11" fill="#141414"/>
+      <circle cx="43" cy="21" r="11" fill="#141414"/>
+      <circle cx="72" cy="12" r="11" fill="#FF9500"/>
+    </svg>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Заголовок -->
+  <div class="hero-card">
+    <h1>UTM-конструктор Аэрофлот</h1>
+    <span class="hero-badge" id="heroBadge">MAX · smm_5007 · Цены недели</span>
+  </div>
+
+  <!-- Настройки -->
+  <div class="card">
+    <div class="card-title">1. Параметры публикации</div>
+    <div class="controls-grid">
+      <div class="field">
+        <label>Дата коммуникации (ДДММГГГГ)</label>
+        <div class="date-pair">
+          <input type="date" id="datePicker" title="Выбрать дату в календаре">
+          <input type="text" id="dateText" maxlength="8" placeholder="20122026" title="Дата в формате ДДММГГГГ">
+        </div>
+        <div class="date-error" id="dateError">Укажите 8 цифр в формате ДДММГГГГ</div>
+      </div>
+
+      <div class="field">
+        <label>Платформа</label>
+        <select id="platformSelect"></select>
+      </div>
+
+      <div class="field">
+        <label>Контент поста</label>
+        <div class="segmented" id="contentToggle">
+          <button type="button" class="seg-btn active" data-mode="tariffsoftheweek">Цены недели</button>
+          <button type="button" class="seg-btn" data-mode="promo">Промо</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ввод ссылок -->
+  <div class="card">
+    <div class="card-title">
+      <span>2. Исходные ссылки с aeroflot.ru</span>
+      <div class="btn-row">
+        <button class="btn-secondary btn-sm" id="btnSample">Вставить пример</button>
+        <button class="btn-secondary btn-sm" id="btnClear">Очистить</button>
+      </div>
+    </div>
+    <textarea id="inputLinks" placeholder="Вставьте сюда ссылки (по одной на строку — можно сразу 10 или больше)...&#10;Например:&#10;https://www.aeroflot.ru/sb/search?adults=1&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=MOW.20261221.IST"></textarea>
+    <div class="hint" id="modeHint">
+      Режим <strong>«Цены недели»</strong>: подставляется <code>utm_content=tariffsoftheweek</code>, города и коды направлений (<code>mow.ist</code>) подтягиваются автоматически.
+    </div>
+  </div>
+
+  <!-- Предпросмотр и правка -->
+  <div class="card">
+    <div class="card-title">
+      <span>3. Распознанные направления <span class="stats" id="countLabel"></span></span>
+    </div>
+    <div id="tableContainer">
+      <div class="empty-state">Вставьте ссылки выше — здесь сразу появятся распознанные города, продукты и готовые UTM-метки.</div>
+    </div>
+  </div>
+
+  <!-- Готовый список -->
+  <div class="card">
+    <div class="card-title">
+      <span>4. Готовый список для копирования</span>
+      <div class="btn-row">
+        <div class="tabs" id="formatTabs">
+          <button class="tab active" data-fmt="links">Только ссылки</button>
+          <button class="tab" data-fmt="labeled">Город — Город: ссылка</button>
+          <button class="tab" data-fmt="tsv">Для Excel (таблица)</button>
+        </div>
+        <button class="btn-primary" id="btnCopyAll">Скопировать всё</button>
+      </div>
+    </div>
+    <textarea id="outputLinks" class="output-area" readonly placeholder="Здесь появится готовый список промеченных ссылок..."></textarea>
+  </div>
+</div>
+
+<footer class="footer">
+  © Студия Чижова · навайбкодено Мишей Архиповым
+</footer>
+
+<div class="toast" id="toast">Скопировано в буфер обмена</div>
+
+<script>
+const CITIES = {"yva": "Moroni", "aba": "Абакан", "auh": "Абу-Даби", "ahb": "Абха", "ada": "Адана", "adl": "Аделаида", "aqj": "Акаба", "sco": "Актау", "akx": "Актобе", "gzp": "Алания", "aly": "Александрия", "alc": "Аликанте", "ala": "Алматы", "abt": "Аль-Баха", "abq": "Альбукерке", "aqi": "Аль-Кайсума", "ams": "Амстердам", "dyr": "Анадырь", "ank": "Анкара", "ayt": "Анталья", "kvk": "Апатиты (Кировск)", "rae": "Арар", "arh": "Архангельск", "asf": "Астрахань", "guw": "Атырау", "ath": "Афины", "bak": "Баку", "bwi": "Балтимор", "bkk": "Бангкок", "bav": "Баотоу", "bax": "Барнаул", "bcn": "Барселона", "bey": "Бейрут", "beg": "Белград", "ber": "Берлин", "bqs": "Благовещенск", "bjv": "Бодрум", "blq": "Болонья", "bqt": "Брест", "bru": "Брюссель", "bud": "Будапешт", "elq": "Бурайдахч", "boj": "Бургас", "bhk": "Бухара", "buh": "Бухарест", "bue": "Буэнос-Айрес", "wae": "Вади-эль-Давасир", "vlc": "Валенсия", "vra": "Варадеро", "var": "Варна", "waw": "Варшава", "was": "Вашингтон", "vie": "Вена", "vce": "Венеция", "vrn": "Верона", "pbi": "Вест-Палм-Бич", "vno": "Вильнюс", "vvo": "Владивосток", "ogz": "Владикавказ", "vog": "Волгоград", "voz": "Воронеж", "wus": "Вуйшань", "hav": "Гавана", "gzt": "Газиантеп", "ham": "Гамбург", "haj": "Ганновер", "gdl": "Гвадалахара", "gdz": "Геленджик", "goi": "Гоа", "ool": "Голд Кост", "gme": "Гомель", "hkg": "Гонконг", "rgk": "Горно-Алтайск", "grv": "Грозный", "can": "Гуанчжоу", "kwl": "Гуйлинь", "kwe": "Гуйян", "lwn": "Гюмри", "dab": "Дайтона-Бич", "dlm": "Даламан", "dlc": "Далянь", "drw": "Дарвин", "del": "Дели", "dps": "Денпасар Бали", "jmu": "Джаймуси", "jkt": "Джакарта", "giz": "Джизан", "diy": "Диярбакир", "doh": "Доха", "drs": "Дрезден", "dxb": "Дубай", "dub": "Дублин", "dbv": "Дубровник", "dyu": "Душанбе", "dus": "Дюссельдорф", "svx": "Екатеринбург", "evn": "Ереван", "gva": "Женева", "zag": "Загреб", "eya": "Зея", "iaa": "Игарка", "ijk": "Ижевск", "izm": "Измир", "ind": "Индианаполис", "inn": "Инсбрук", "her": "Ираклион", "ikt": "Иркутск", "koj": "Кагосима", "kzn": "Казань", "cai": "Каир", "kgd": "Калининград", "bhh": "Калъат-Биша", "cun": "Канкун", "kan": "Кано", "kgf": "Караганда", "ccj": "Карипур", "ksq": "Карши", "cas": "Касабланка", "kej": "Кемерово", "cns": "Кернс", "kvx": "Киров", "cmb": "Коломбо", "kmq": "Коматсу", "cph": "Копенгаген", "cfu": "Корфу", "ksn": "Костанай", "kja": "Красноярск", "kmg": "Куньмин", "kyz": "Кызыл", "kzo": "Кызылорда", "lko": "Лакхнау", "lpt": "Лампанг", "lhw": "Ланчжоу", "lca": "Ларнака", "lhe": "Лахор", "ulk": "Ленск", "lys": "Лион", "lis": "Лиссабон", "lon": "Лондон", "lst": "Лонсестон", "lax": "Лос-Анджелес", "lxa": "Лхаса", "lju": "Любляна", "mru": "Маврикий", "gdx": "Магадан", "igt": "Магас (Назрань)", "mqf": "Магнитогорск", "mad": "Мадрид", "mia": "Майами", "agp": "Малага", "mle": "Мале Мальдивы", "mla": "Мальта", "mrs": "Марсель", "mct": "Маскат", "mcx": "Махачкала", "sez": "Маэ Сейшелы", "mxl": "Мехикали", "mex": "Мехико", "jmk": "Миконос", "mil": "Милан", "mrv": "Минеральные Воды", "msq": "Минск", "mjz": "Мирный", "mvq": "Могилев", "mir": "Монастир", "ymq": "Монреаль", "mow": "Москва", "mux": "Мултан", "bom": "Мумбай", "mmk": "Мурманск", "muc": "Мюнхен", "nvi": "Навои", "eam": "Наджран", "nal": "Нальчик", "nma": "Наманган", "nkg": "Нанкин", "ack": "Нантакет", "khn": "Наньчан", "nap": "Неаполь", "nyt": "Нейпьидо", "ner": "Нерюнгри", "njc": "Нижневартовск", "nbc": "Нижнекамск (Набережные Челны)", "goj": "Нижний Новгород", "nli": "Николаевск-на-Амуре", "nce": "Ницца", "noz": "Новокузнецк", "ovb": "Новосибирск", "nux": "Новый Уренгой", "nyc": "Нью-Йорк", "nha": "Нячанг", "vda": "Овда", "okj": "Окаяма", "oms": "Омск", "ren": "Оренбург", "orl": "Орландо", "osw": "Орск", "osa": "Осака", "osl": "Осло", "aus": "Остин", "itu": "Остров Итуруп", "oss": "Ош", "pwq": "Павлодар", "pmi": "Пальма-де-Мальорка", "par": "Париж", "pfo": "Пафос", "bjs": "Пекин", "pez": "Пенза", "pee": "Пермь", "per": "Перт", "pes": "Петрозаводск", "pkc": "Петропавловск-Камчатский", "pew": "Пешавар", "pyj": "Полярный", "pwm": "Портленд", "tgp": "поселок Бор (Красноярский край)", "prg": "Прага", "puy": "Пула", "puj": "Пунта-Кана", "pus": "Пусан", "hkt": "Пхукет", "rek": "Рейкьявик", "rno": "Рено-Тахо", "rix": "Рига", "rom": "Рим", "rmi": "Римини", "rio": "Рио-де-Жанейро", "ric": "Ричмонд", "rho": "Родос", "roc": "Рочестер", "ajf": "Сакака", "sac": "Сакраменто", "skg": "Салоники", "kuf": "Самара", "skd": "Самарканд", "sat": "Сан-Антонио", "led": "Санкт-Петербург", "sao": "Сан-Паулу", "scl": "Сантьяго", "scq": "Сантьяго Де Компостела", "syx": "Санья Хайнань", "spk": "Саппоро", "skx": "Саранск", "srq": "Сарасота-Брадентон", "rtw": "Саратов", "run": "Сент Денис де ла Реюньон", "sel": "Сеул", "sin": "Сингапур", "xnn": "Синин", "sia": "Синьян", "syr": "Сиракус", "sea": "Сиэтл", "gvn": "Советская Гавань", "sof": "София", "aer": "Сочи", "spu": "Сплит", "stw": "Ставрополь", "ist": "Стамбул", "sto": "Стокгольм", "sgc": "Сургут", "sui": "Сухум", "scw": "Сыктывкар", "xmn": "Сямынь", "tuu": "Табук", "tif": "Таиф", "tpe": "Тайбэй", "tlk": "Талакан", "tll": "Таллин", "iku": "Тамчы, Иссык-Куль", "tas": "Ташкент", "thr": "Тегеран", "tlv": "Тель-Авив", "tci": "Тенерифе", "tiv": "Тиват", "tyo": "Токио", "tof": "Томск", "yto": "Торонто", "tzx": "Трабзон", "tui": "Тураиф", "thx": "Туруханск", "tyd": "Тында", "tjm": "Тюмень", "uln": "Улан-Батор", "uud": "Улан-Удэ", "uly": "Ульяновск", "ugc": "Ургенч", "ukk": "Усть-Каменогорск", "ufa": "Уфа", "feg": "Фергана", "fmy": "Форт Майерс Пейдж", "fra": "Франкфурт", "pqc": "Фукуок", "khv": "Хабаровск", "has": "Хаиль", "han": "Ханой", "hma": "Ханты-Мансийск", "chq": "Ханья", "hrb": "Харбин", "krt": "Хартум", "hfd": "Хартфорд", "htg": "Хатанга", "hel": "Хельсинки", "hya": "Хианнис", "hof": "Хофуф", "sgn": "Хошимин", "hia": "Хуайань", "lbd": "Худжанд", "hrg": "Хургада", "hui": "Хуэ", "jhg": "Цзинхун", "ndg": "Цицикар", "zrh": "Цюрих", "chs": "Чарльстон", "csy": "Чебоксары", "cek": "Челябинск", "dyg": "Чжанцзяцзе", "zuh": "Чжухай", "cgo": "Чжэнчжоу", "chi": "Чикаго", "hta": "Чита", "ctu": "Чэнду", "sha": "Шанхай", "shj": "Шарджа", "clt": "Шарлотт", "ssh": "Шарм Эль Шейх", "str": "Штутгарт", "cit": "Шымкент", "asp": "Элис Спрингз", "esl": "Элиста", "nbe": "Энфида", "ecn": "Эрджан", "uus": "Южно-Сахалинск", "yks": "Якутск", "ynb": "Янбу", "yty": "Янчжоу", "eny": "Яньань", "iar": "Ярославль", "svo": "Москва", "dme": "Москва", "vko": "Москва", "zia": "Москва", "krr": "Краснодар", "rov": "Ростов-на-Дону", "aaq": "Анапа", "gsv": "Саратов", "ulv": "Ульяновск", "mcz": "Махачкала", "sly": "Салехард", "nym": "Надым", "nsk": "Норильск", "cee": "Череповец", "pkv": "Псков", "tbh": "Тамбов", "lpk": "Липецк", "ego": "Белгород", "urs": "Курск", "bzk": "Брянск", "klf": "Калуга", "iwa": "Иваново", "jok": "Йошкар-Ола", "kro": "Курган", "btk": "Братск", "ngk": "Ноглики", "kvr": "Кавалерово", "usk": "Усинск", "ukx": "Усть-Кут", "pwe": "Певек", "nqz": "Астана", "tse": "Астана", "ura": "Уральск", "ppk": "Петропавловск", "plx": "Семей", "dmb": "Тараз", "hsa": "Туркестан", "gyd": "Баку", "gnj": "Гянджа", "gbb": "Габала", "naj": "Нахичевань", "fru": "Бишкек", "tmj": "Термез", "ncu": "Нукус", "gna": "Гродно", "vtb": "Витебск", "kqt": "Бохтар", "tju": "Куляб", "asb": "Ашхабад", "saw": "Стамбул", "adb": "Измир", "esb": "Анкара", "dwc": "Дубай", "rkt": "Рас-эль-Хайма", "dmk": "Бангкок", "utp": "Паттайя", "usm": "Самуи", "kbv": "Краби", "cnx": "Чиангмай", "pek": "Пекин", "pkx": "Пекин", "pvg": "Шанхай", "hak": "Хайкоу", "tfu": "Чэнду", "urc": "Урумчи", "ckg": "Чунцин", "szx": "Шэньчжэнь", "tao": "Циндао", "she": "Шэньян", "gox": "Гоа", "cgk": "Джакарта", "rmf": "Марса-Алам", "cxr": "Нячанг", "dad": "Дананг", "hri": "Хамбантота", "ika": "Тегеран", "kih": "Киш", "ccc": "Кайо-Коко", "hog": "Ольгин"};
+const CODE_TO_PRODUCT = {"aaq": "domestic.all", "aba": "domestic.all", "aer": "domestic.all", "arh": "domestic.all", "asf": "domestic.all", "bax": "domestic.all", "bqs": "domestic.all", "btk": "domestic.all", "bzk": "domestic.all", "cee": "domestic.all", "cek": "domestic.all", "csy": "domestic.all", "dme": "domestic.all", "dyr": "domestic.all", "ego": "domestic.all", "esl": "domestic.all", "gdx": "domestic.all", "gdz": "domestic.all", "goj": "domestic.all", "grv": "domestic.all", "gsv": "domestic.all", "hma": "domestic.all", "hta": "domestic.all", "iar": "domestic.all", "igt": "domestic.all", "ijk": "domestic.all", "ikt": "domestic.all", "iwa": "domestic.all", "jok": "domestic.all", "kej": "domestic.all", "kgd": "domestic.all", "khv": "domestic.all", "kja": "domestic.all", "klf": "domestic.all", "kro": "domestic.all", "krr": "domestic.all", "kuf": "domestic.all", "kvr": "domestic.all", "kvx": "domestic.all", "kyz": "domestic.all", "kzn": "domestic.all", "led": "domestic.all", "lpk": "domestic.all", "mcz": "domestic.all", "mjz": "domestic.all", "mmk": "domestic.all", "mow": "domestic.all", "mqf": "domestic.all", "mrv": "domestic.all", "nal": "domestic.all", "nbc": "domestic.all", "ner": "domestic.all", "ngk": "domestic.all", "njc": "domestic.all", "nnm": "domestic.all", "noz": "domestic.all", "nsk": "domestic.all", "nux": "domestic.all", "nym": "domestic.all", "ogz": "domestic.all", "oms": "domestic.all", "osw": "domestic.all", "ovb": "domestic.all", "pee": "domestic.all", "pes": "domestic.all", "pez": "domestic.all", "pkc": "domestic.all", "pkv": "domestic.all", "pwe": "domestic.all", "pyj": "domestic.all", "ren": "domestic.all", "rgk": "domestic.all", "rov": "domestic.all", "rtw": "domestic.all", "scw": "domestic.all", "sgc": "domestic.all", "skx": "domestic.all", "sly": "domestic.all", "stw": "domestic.all", "svo": "domestic.all", "svx": "domestic.all", "tbh": "domestic.all", "tjm": "domestic.all", "tof": "domestic.all", "ufa": "domestic.all", "ukx": "domestic.all", "ulv": "domestic.all", "uly": "domestic.all", "urs": "domestic.all", "usk": "domestic.all", "uud": "domestic.all", "uus": "domestic.all", "vgd": "domestic.all", "vko": "domestic.all", "vkt": "domestic.all", "vog": "domestic.all", "voz": "domestic.all", "vvo": "domestic.all", "yks": "domestic.all", "zia": "domestic.all", "nqz": "international.kz", "tse": "international.kz", "ala": "international.kz", "sco": "international.kz", "akx": "international.kz", "guw": "international.kz", "kgf": "international.kz", "ksn": "international.kz", "pwq": "international.kz", "cit": "international.kz", "ukk": "international.kz", "ura": "international.kz", "kzo": "international.kz", "ppk": "international.kz", "plx": "international.kz", "dmb": "international.kz", "hsa": "international.kz", "evn": "international.am", "lwn": "international.am", "gyd": "international.az", "gnj": "international.az", "gbb": "international.az", "naj": "international.az", "fru": "international.kg", "oss": "international.kg", "iku": "international.kg", "tas": "international.uz", "skd": "international.uz", "bhk": "international.uz", "ugc": "international.uz", "feg": "international.uz", "nma": "international.uz", "tmj": "international.uz", "ksq": "international.uz", "nvi": "international.uz", "ncu": "international.uz", "msq": "international.by", "gme": "international.by", "bqt": "international.by", "gna": "international.by", "mvq": "international.by", "vtb": "international.by", "sui": "international.ab", "dyu": "international.cis", "lbd": "international.cis", "kqt": "international.cis", "tju": "international.cis", "asb": "international.cis", "ist": "international.tr", "saw": "international.tr", "ayt": "international.tr", "bjv": "international.tr", "dlm": "international.tr", "adb": "international.tr", "esb": "international.tr", "gzp": "international.tr", "ada": "international.tr", "tzx": "international.tr", "dxb": "international.ae", "dwc": "international.ae", "auh": "international.ae", "shj": "international.ae", "rkt": "international.ae", "bkk": "international.th", "dmk": "international.th", "hkt": "international.th", "utp": "international.th", "usm": "international.th", "kbv": "international.th", "cnx": "international.th", "pek": "international.cn", "pkx": "international.cn", "pvg": "international.cn", "sha": "international.cn", "can": "international.cn", "hkg": "international.cn", "syx": "international.cn", "hak": "international.cn", "ctu": "international.cn", "tfu": "international.cn", "hrb": "international.cn", "urc": "international.cn", "ckg": "international.cn", "szx": "international.cn", "tao": "international.cn", "she": "international.cn", "del": "international.in", "goi": "international.in", "gox": "international.in", "bom": "international.in", "dps": "international.id", "cgk": "international.id", "hrg": "international.eg", "ssh": "international.eg", "cai": "international.eg", "aly": "international.eg", "rmf": "international.eg", "pqc": "international.vn", "sgn": "international.vn", "han": "international.vn", "cxr": "international.vn", "dad": "international.vn", "cmb": "international.lk", "hri": "international.lk", "mle": "international.mv", "sez": "international.sc", "ika": "international.ir", "thr": "international.ir", "kih": "international.ir", "hav": "international.cu", "vra": "international.cu", "ccc": "international.cu", "hog": "international.cu"};
+const PRODUCTS = [{"name": "Общее", "code": "general"}, {"name": "ВВЛ", "code": "domestic.all"}, {"name": "ВВЛ регинальный", "code": "domestic.regional"}, {"name": "ВВЛ федеральный", "code": "domestic.federal"}, {"name": "ВВЛ море", "code": "domestic.sea"}, {"name": "МВЛ", "code": "international.all"}, {"name": "МВЛ СНГ", "code": "international.cis"}, {"name": "МВЛ Казахстан", "code": "international.kz"}, {"name": "МВЛ Азербайджан", "code": "international.az"}, {"name": "МВЛ Кыргыстан", "code": "international.kg"}, {"name": "МВЛ Узбекистан", "code": "international.uz"}, {"name": "МВЛ Армения", "code": "international.am"}, {"name": "МВЛ Беларусь", "code": "international.by"}, {"name": "МВЛ Абхазия", "code": "international.ab"}, {"name": "МВЛ Турция", "code": "international.tr"}, {"name": "МВЛ ОАЭ", "code": "international.ae"}, {"name": "МВЛ Таиланд", "code": "international.th"}, {"name": "МВЛ Китай", "code": "international.cn"}, {"name": "МВЛ Индия", "code": "international.in"}, {"name": "МВЛ Индонезия", "code": "international.id"}, {"name": "МВЛ Египет", "code": "international.eg"}, {"name": "МВЛ Вьетнам", "code": "international.vn"}, {"name": "МВЛ Шри-Ланка", "code": "international.lk"}, {"name": "МВЛ Мальдивы", "code": "international.mv"}, {"name": "МВЛ Сейшелы", "code": "international.sc"}, {"name": "МВЛ Иран", "code": "international.ir"}, {"name": "МВЛ Куба", "code": "international.cu"}, {"name": "МВЛ Море", "code": "international.sea"}, {"name": "Конкуренты", "code": "competitors"}, {"name": "Агрегаторы", "code": "aggregators"}, {"name": "Шаттл", "code": "domestic.shuttle"}, {"name": "Доп услуги", "code": "optional.service"}, {"name": "Бизнес", "code": "business"}, {"name": "Комфорт", "code": "comfort"}, {"name": "Промо", "code": "promo"}, {"name": "Аэрофлот Бонус", "code": "bonus"}, {"name": "Имидж", "code": "image"}, {"name": "PWA", "code": "pwa"}, {"name": "Чат-бот", "code": "chatbot"}, {"name": "Полезные контакты", "code": "contacts"}, {"name": "Маркетинговый рейс", "code": "marketing.flight"}, {"name": "Онлайн-регистрация", "code": "online.checkin"}, {"name": "Ссылки на ифнормационные разделы", "code": "info"}, {"name": "Программа корпоративной лояльности", "code": "corporate.loyalty"}, {"name": "Субсидированные перевозки", "code": "subsidized"}, {"name": "Полёт со вкусом", "code": "flight.with.taste"}, {"name": "Корпоративное соглашение", "code": "corporate.agreement"}];
+const PLATFORMS = [{"id": "max", "label": "MAX Аэрофлота (AFL Max.post)", "source": "max", "medium": "post", "prefix": "smm", "cid": "5007", "channel": "aeroflot.official"}, {"id": "tg", "label": "Telegram Аэрофлота (AFL Telegram.post)", "source": "telegram", "medium": "post", "prefix": "smm", "cid": "5001", "channel": "aeroflot.official"}, {"id": "vk", "label": "VK Мой Аэрофлот (AFL VK.post)", "source": "vk", "medium": "post", "prefix": "smm", "cid": "5002", "channel": "my.aeroflot"}, {"id": "ok", "label": "OK Мой Аэрофлот (AFL OK.post)", "source": "ok", "medium": "post", "prefix": "smm", "cid": "5003", "channel": "my.aeroflot"}];
+
+const elDatePicker = document.getElementById('datePicker');
+const elDateText = document.getElementById('dateText');
+const elDateError = document.getElementById('dateError');
+const elPlatform = document.getElementById('platformSelect');
+const elHeroBadge = document.getElementById('heroBadge');
+const elModeHint = document.getElementById('modeHint');
+const elInput = document.getElementById('inputLinks');
+const elTableContainer = document.getElementById('tableContainer');
+const elOutput = document.getElementById('outputLinks');
+const elCount = document.getElementById('countLabel');
+const elToast = document.getElementById('toast');
+
+function lsGet(key, fallback = null) {
+  try {
+    const v = localStorage.getItem(key);
+    return v !== null ? v : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+function lsSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+  } catch (e) {}
+}
+
+let outputFormat = lsGet('afl_utm_fmt', 'links');
+let contentMode = lsGet('afl_utm_mode', 'tariffsoftheweek');
+let productOverrides = {};
+try {
+  const savedOverrides = lsGet('afl_utm_overrides', '');
+  if (savedOverrides) productOverrides = JSON.parse(savedOverrides) || {};
+} catch (e) {
+  productOverrides = {};
+}
+
+function saveOverrides() {
+  lsSet('afl_utm_overrides', JSON.stringify(productOverrides));
+}
+
+// Init platforms dropdown
+PLATFORMS.forEach(p => {
+  const opt = document.createElement('option');
+  opt.value = p.id;
+  opt.textContent = p.label;
+  elPlatform.appendChild(opt);
+});
+const savedPlatform = lsGet('afl_utm_platform', 'max');
+elPlatform.value = PLATFORMS.some(p => p.id === savedPlatform) ? savedPlatform : 'max';
+
+// Restore saved links
+const savedLinks = lsGet('afl_utm_links', '');
+if (savedLinks) {
+  elInput.value = savedLinks;
+}
+
+// Init date
+function pad2(n) { return String(n).padStart(2, '0'); }
+function setToday() {
+  const now = new Date();
+  const y = now.getFullYear(), m = pad2(now.getMonth() + 1), d = pad2(now.getDate());
+  elDatePicker.value = `${y}-${m}-${d}`;
+  elDateText.value = `${d}${m}${y}`;
+}
+
+const savedDate = lsGet('afl_utm_date');
+if (savedDate && /^\d{8}$/.test(savedDate)) {
+  elDateText.value = savedDate;
+  elDatePicker.value = `${savedDate.slice(4,8)}-${savedDate.slice(2,4)}-${savedDate.slice(0,2)}`;
+} else {
+  setToday();
+}
+
+// Init content mode toggle
+function updateModeUI() {
+  document.querySelectorAll('#contentToggle .seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === contentMode);
+  });
+  const platform = PLATFORMS.find(p => p.id === elPlatform.value) || PLATFORMS[0];
+  const modeLabel = contentMode === 'promo' ? 'Промо' : 'Цены недели';
+  elHeroBadge.textContent = `${platform.source.toUpperCase()} · ${platform.prefix}_${platform.cid} · ${modeLabel}`;
+
+  if (contentMode === 'promo') {
+    elModeHint.innerHTML = 'Режим <strong>«Промо»</strong>: продукт автоматически становится <strong>Промо (<code>promo</code>)</strong>, подставляется <code>utm_content=promo</code>, а коды городов в UTM <strong>не добавляются</strong>.';
+  } else {
+    elModeHint.innerHTML = 'Режим <strong>«Цены недели»</strong>: подставляется <code>utm_content=tariffsoftheweek</code>, города и коды направлений (<code>mow.ist</code>) подтягиваются автоматически.';
+  }
+}
+
+document.querySelectorAll('#contentToggle .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (contentMode !== btn.dataset.mode) {
+      contentMode = btn.dataset.mode;
+      lsSet('afl_utm_mode', contentMode);
+      productOverrides = {};
+      saveOverrides();
+      updateModeUI();
+      render();
+    }
+  });
+});
+
+// Init format tabs
+document.querySelectorAll('#formatTabs .tab').forEach(btn => {
+  btn.classList.toggle('active', btn.dataset.fmt === outputFormat);
+  btn.addEventListener('click', () => {
+    outputFormat = btn.dataset.fmt;
+    lsSet('afl_utm_fmt', outputFormat);
+    document.querySelectorAll('#formatTabs .tab').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+});
+
+elDatePicker.addEventListener('change', () => {
+  if (elDatePicker.value) {
+    const [y, m, d] = elDatePicker.value.split('-');
+    elDateText.value = `${d}${m}${y}`;
+    lsSet('afl_utm_date', elDateText.value);
+    validateDate();
+    render();
+  }
+});
+
+elDateText.addEventListener('input', () => {
+  const digits = elDateText.value.replace(/\D/g, '').slice(0, 8);
+  elDateText.value = digits;
+  if (digits.length === 8) {
+    elDatePicker.value = `${digits.slice(4,8)}-${digits.slice(2,4)}-${digits.slice(0,2)}`;
+    lsSet('afl_utm_date', digits);
+  }
+  validateDate();
+  render();
+});
+
+function validateDate() {
+  const ok = /^\d{8}$/.test(elDateText.value);
+  elDateError.style.display = ok ? 'none' : 'block';
+  return ok;
+}
+
+elPlatform.addEventListener('change', () => {
+  lsSet('afl_utm_platform', elPlatform.value);
+  updateModeUI();
+  render();
+});
+
+elInput.addEventListener('input', () => {
+  lsSet('afl_utm_links', elInput.value);
+  productOverrides = {};
+  saveOverrides();
+  render();
+});
+
+document.getElementById('btnClear').addEventListener('click', () => {
+  elInput.value = '';
+  lsSet('afl_utm_links', '');
+  productOverrides = {};
+  saveOverrides();
+  render();
+  elInput.focus();
+});
+
+document.getElementById('btnSample').addEventListener('click', () => {
+  elInput.value = [
+    'https://www.aeroflot.ru/sb/search?adults=1&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=MOW.20261221.IST',
+    'https://www.aeroflot.ru/sb/search?adults=1&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=MOW.20261222.ALA',
+    'https://www.aeroflot.ru/sb/search?adults=1&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=LED.20261225.KJA',
+    'https://www.aeroflot.ru/info/weekly-prices/20122026'
+  ].join('\n');
+  lsSet('afl_utm_links', elInput.value);
+  productOverrides = {};
+  saveOverrides();
+  render();
+});
+
+function showToast(msg) {
+  elToast.textContent = msg;
+  elToast.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => elToast.classList.remove('show'), 2000);
+}
+
+function copyText(text, msg = 'Скопировано в буфер обмена') {
+  if (!text) return;
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast(msg);
+  } catch (e) {
+    showToast('Не удалось скопировать — выделите текст вручную');
+  }
+  document.body.removeChild(ta);
+}
+
+document.getElementById('btnCopyAll').addEventListener('click', () => {
+  if (!elOutput.value.trim()) {
+    showToast('Сначала вставьте ссылки');
+    return;
+  }
+  copyText(elOutput.value, 'Все ссылки скопированы!');
+});
+
+function extractUrls(rawText) {
+  const matches = rawText.match(/https?:\/\/[^\s<>"'\)\]]+/gi);
+  return matches ? matches.map(u => u.replace(/[.,;]+$/, '')) : [];
+}
+
+function stripExistingUtm(rawUrl) {
+  try {
+    const hashIdx = rawUrl.indexOf('#');
+    const hash = hashIdx >= 0 ? rawUrl.slice(hashIdx) : '';
+    const withoutHash = hashIdx >= 0 ? rawUrl.slice(0, hashIdx) : rawUrl;
+    const qIdx = withoutHash.indexOf('?');
+    if (qIdx < 0) return { base: withoutHash, hash };
+    const path = withoutHash.slice(0, qIdx);
+    const qs = withoutHash.slice(qIdx + 1);
+    const kept = qs.split('&').filter(part => {
+      const key = part.split('=')[0].toLowerCase();
+      return part && !['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].includes(key);
+    });
+    return { base: kept.length ? `${path}?${kept.join('&')}` : path, hash };
+  } catch (e) {
+    return { base: rawUrl, hash: '' };
+  }
+}
+
+function detectRoute(url) {
+  const m = url.match(/[?&]routes=([A-Za-z]{3})\.\d{8}\.([A-Za-z]{3})/i);
+  if (!m) {
+    return {
+      hasRoute: false,
+      depCode: '',
+      arrCode: '',
+      depName: '',
+      arrName: '',
+      routeCode: '',
+      autoProduct: 'general'
+    };
+  }
+  const dep = m[1].toLowerCase();
+  const arr = m[2].toLowerCase();
+  const pDep = CODE_TO_PRODUCT[dep];
+  const pArr = CODE_TO_PRODUCT[arr];
+  let autoProduct = 'international.all';
+  if (pDep === 'domestic.all' && pArr === 'domestic.all') {
+    autoProduct = 'domestic.all';
+  } else if (pArr && pArr !== 'domestic.all') {
+    autoProduct = pArr;
+  } else if (pDep && pDep !== 'domestic.all') {
+    autoProduct = pDep;
+  }
+  return {
+    hasRoute: true,
+    depCode: dep,
+    arrCode: arr,
+    depName: CITIES[dep] || dep.toUpperCase(),
+    arrName: CITIES[arr] || arr.toUpperCase(),
+    routeCode: `${dep}.${arr}`,
+    autoProduct
+  };
+}
+
+function buildFinalUrl(rawUrl, productCode, routeCode, dateStr, platform, contentStr) {
+  const { base, hash } = stripExistingUtm(rawUrl);
+  const sep = base.includes('?') ? '&' : '?';
+  const effectiveRoute = contentStr === 'promo' ? '' : routeCode;
+  const campaign = `${platform.prefix}_${platform.cid}_${productCode}_rf_${platform.channel}_${effectiveRoute}_${dateStr}`;
+  const cleanContent = contentStr.trim().replace(/\s+/g, '_');
+  let utm = `utm_source=${platform.source}&utm_medium=${platform.medium}&utm_campaign=${campaign}`;
+  if (cleanContent) utm += `&utm_content=${cleanContent}`;
+  return `${base}${sep}${utm}${hash}`;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  const urls = extractUrls(elInput.value);
+  const dateStr = elDateText.value.trim() || 'ДДММГГГГ';
+  const platform = PLATFORMS.find(p => p.id === elPlatform.value) || PLATFORMS[0];
+  const isPromo = contentMode === 'promo';
+
+  if (!urls.length) {
+    elCount.textContent = '';
+    elTableContainer.innerHTML = '<div class="empty-state">Вставьте ссылки выше — здесь сразу появятся распознанные города, продукты и готовые UTM-метки.</div>';
+    elOutput.value = '';
+    return;
+  }
+
+  elCount.textContent = `(${urls.length} шт.)`;
+
+  const rows = urls.map((rawUrl, idx) => {
+    const info = detectRoute(rawUrl);
+    const defaultProduct = isPromo ? 'promo' : info.autoProduct;
+    const productCode = productOverrides[idx] || defaultProduct;
+    const effectiveRouteCode = isPromo ? '' : info.routeCode;
+    const finalUrl = buildFinalUrl(rawUrl, productCode, info.routeCode, dateStr, platform, contentMode);
+    return { idx, rawUrl, info, effectiveRouteCode, productCode, finalUrl };
+  });
+
+  let html = '<div class="table-wrap"><table><thead><tr>' +
+    '<th>#</th><th>Направление и код</th><th>Продукт</th><th>Итоговая ссылка</th><th></th>' +
+    '</tr></thead><tbody>';
+
+  rows.forEach(r => {
+    let routeHtml;
+    if (r.info.hasRoute) {
+      const pill = isPromo
+        ? '<span class="code-pill general">код скрыт (Промо)</span>'
+        : `<span class="code-pill">${r.info.routeCode}</span>`;
+      routeHtml = `<span class="route-main">${escapeHtml(r.info.depName)} → ${escapeHtml(r.info.arrName)}</span>${pill}`;
+    } else {
+      routeHtml = '<span class="route-main" style="color:var(--muted)">Общая страница</span><span class="code-pill general">без кода</span>';
+    }
+
+    const optionsHtml = PRODUCTS.map(p =>
+      `<option value="${p.code}" ${p.code === r.productCode ? 'selected' : ''}>${escapeHtml(p.name)} (${p.code})</option>`
+    ).join('');
+
+    html += `<tr>
+      <td style="color:var(--muted);font-weight:600">${r.idx + 1}</td>
+      <td>${routeHtml}</td>
+      <td><select class="prod-select" data-idx="${r.idx}">${optionsHtml}</select></td>
+      <td><div class="url-preview" title="${escapeHtml(r.finalUrl)}">${escapeHtml(r.finalUrl)}</div></td>
+      <td><button class="btn-secondary btn-sm copy-one" data-idx="${r.idx}">Копировать</button></td>
+    </tr>`;
+  });
+
+  html += '</tbody></table></div>';
+  elTableContainer.innerHTML = html;
+
+  elTableContainer.querySelectorAll('.prod-select').forEach(sel => {
+    sel.addEventListener('change', (e) => {
+      const i = Number(e.target.dataset.idx);
+      productOverrides[i] = e.target.value;
+      saveOverrides();
+      render();
+    });
+  });
+
+  elTableContainer.querySelectorAll('.copy-one').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const i = Number(e.target.dataset.idx);
+      copyText(rows[i].finalUrl, `Ссылка #${i + 1} скопирована`);
+    });
+  });
+
+  if (outputFormat === 'links') {
+    elOutput.value = rows.map(r => r.finalUrl).join('\n');
+  } else if (outputFormat === 'labeled') {
+    elOutput.value = rows.map(r => {
+      const label = r.info.hasRoute ? `${r.info.depName} — ${r.info.arrName}` : 'Общая ссылка';
+      return `${label}: ${r.finalUrl}`;
+    }).join('\n\n');
+  } else {
+    const header = ['Город вылета', 'Город прилёта', 'Код направления', 'Продукт', 'Итоговая ссылка'].join('\t');
+    const lines = rows.map(r => {
+      const prodObj = PRODUCTS.find(p => p.code === r.productCode);
+      return [
+        r.info.depName || '',
+        r.info.arrName || '',
+        r.effectiveRouteCode || '',
+        prodObj ? prodObj.name : r.productCode,
+        r.finalUrl
+      ].join('\t');
+    });
+    elOutput.value = [header, ...lines].join('\n');
+  }
+}
+
+updateModeUI();
+render();
+</script>
+</body>
+</html>
