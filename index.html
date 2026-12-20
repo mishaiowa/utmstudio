@@ -897,7 +897,7 @@ function render() {
       return `${label}: ${r.finalUrl}`;
     }).join('\n\n');
   } else {
-    elOutput.value = outputRows.map(r => r.finalUrl).join('\n');
+    elOutput.value = outputRows.map(r => r.finalUrl).join('\n\n');
   }
 }
 
