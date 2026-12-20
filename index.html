@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UTM-конструктор Студии</title>
+<title>UTM-оптимизатор Студии</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23ffffff%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2236%22%20r%3D%226.5%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2236%22%20r%3D%226.5%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2228%22%20r%3D%226.5%22%20fill%3D%22%23FF9500%22/%3E%3C/svg%3E">
 <style>
   :root {
@@ -426,7 +426,7 @@
 <div class="container">
   <!-- Заголовок -->
   <div class="hero-card">
-    <h1>UTM-конструктор Студии</h1>
+    <h1>UTM-оптимизатор Студии</h1>
   </div>
 
   <!-- Настройки -->
@@ -493,8 +493,7 @@
       <div class="btn-row">
         <div class="tabs" id="formatTabs">
           <button class="tab active" data-fmt="links">Только ссылки</button>
-          <button class="tab" data-fmt="labeled">Город — Город: ссылка</button>
-          <button class="tab" data-fmt="tsv">Для Excel (таблица)</button>
+          <button class="tab" data-fmt="labeled">Для клиента</button>
         </div>
         <button class="btn-primary" id="btnCopyAll">Скопировать всё</button>
       </div>
@@ -541,6 +540,7 @@ function lsSet(key, val) {
 }
 
 let outputFormat = lsGet('afl_utm_fmt', 'links');
+if (outputFormat !== 'links' && outputFormat !== 'labeled') outputFormat = 'links';
 let contentMode = lsGet('afl_utm_mode', 'tariffsoftheweek');
 let productOverrides = {};
 try {
@@ -891,26 +891,13 @@ function render() {
     }
   }
 
-  if (outputFormat === 'links') {
-    elOutput.value = outputRows.map(r => r.finalUrl).join('\n');
-  } else if (outputFormat === 'labeled') {
+  if (outputFormat === 'labeled') {
     elOutput.value = outputRows.map(r => {
       const label = r.info.hasRoute ? `${r.info.depName} — ${r.info.arrName}` : 'Общая ссылка';
       return `${label}: ${r.finalUrl}`;
     }).join('\n\n');
   } else {
-    const header = ['Город вылета', 'Город прилёта', 'Код направления', 'Продукт', 'Итоговая ссылка'].join('\t');
-    const lines = outputRows.map(r => {
-      const prodObj = PRODUCTS.find(p => p.code === r.productCode);
-      return [
-        r.info.depName || '',
-        r.info.arrName || '',
-        r.effectiveRouteCode || '',
-        prodObj ? prodObj.name : r.productCode,
-        r.finalUrl
-      ].join('\t');
-    });
-    elOutput.value = [header, ...lines].join('\n');
+    elOutput.value = outputRows.map(r => r.finalUrl).join('\n');
   }
 }
 
